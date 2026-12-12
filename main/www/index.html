@@ -144,19 +144,18 @@ $('fwfile').addEventListener('change', () => {
   $('fwbtn').disabled = true;
   const up = () => { $('upst').textContent = '…'; $('upbar').style.width = '0%'; };
   up();
+  let upDone = false;
   const x = new XMLHttpRequest();
   x.open('POST', '/update');
   x.upload.onprogress = e => {
     if (e.lengthComputable){
+      upDone = e.loaded >= e.total;
       const p = Math.round(100 * e.loaded / e.total);
       $('upbar').style.width = p + '%';
       $('upst').textContent = p + ' % (' + (e.loaded/1048576).toFixed(1) + '/' + (e.total/1048576).toFixed(1) + ' MB)';
     }
   };
-  x.onload = () => {
-    let ok = false;
-    try { ok = JSON.parse(x.responseText).ok === true; } catch(e) {}
-    if (!ok){ otaDone('✗ update refused: ' + (x.responseText || x.status)); return; }
+  const bootPoll = () => {
     $('upst').textContent = '✓ written - rebooting, waiting…';
     let n = 0;
     const iv = setInterval(() => {
@@ -167,7 +166,15 @@ $('fwfile').addEventListener('change', () => {
       }).catch(() => {});
     }, 1500);
   };
-  x.onerror = () => otaDone('✗ update failed (network?)');
+  x.onload = () => {
+    let body = null, ok = false;
+    try { body = JSON.parse(x.responseText); ok = body && body.ok === true; } catch(e) {}
+    if (ok){ bootPoll(); return; }
+    if (body){ otaDone('✗ update refused: ' + x.responseText); return; }
+    if (x.status === 200 && upDone){ bootPoll(); return; }  /* reply lost to the reboot */
+    otaDone('✗ update refused: ' + (x.responseText || x.status));
+  };
+  x.onerror = () => { if (upDone) bootPoll(); else otaDone('✗ update failed (network?)'); };
   x.send(f);
 });
 function otaDone(msg){

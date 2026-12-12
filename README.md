@@ -78,9 +78,11 @@ RTS reset is a no-op there, so the board would stay in its ROM.)
    tells the story (orange blink = installing, solid green = done), and
    **http://192.168.4.1** on any device of that network shows live progress and
    then a real terminal into your car module (black screen, green text, root).
-   Works on every NAC generation without configuration: the board auto-detects
-   which exploit geometry the unit needs and the installer picks the matching
-   binaries; after install the status page also shows the NAC's kernel version.
+   The default card works on Wave 2, Wave 3 and Wave 4 without configuration
+   (it serves 3.10.17 first - inert on 3.10.53 units - then retries 3.10.53
+   on the same contact); AIO Wave 2 and Wave 1 ship dedicated presets with
+   their helper addresses. After install the status page also shows the NAC's
+   kernel version.
 
 Future updates: **⬆ UPDATE FW** on the same page. No cable, ever again.
 
@@ -99,14 +101,37 @@ and root runs the payload: firewall opened and a shell listener on port **31337*
 The card then streams the SSH kit to that shell over Wi-Fi.
 
 The driver's stack frame differs slightly per kernel build, so there are two
-effective geometries ("combos"). The card tries them automatically at each
-contact and remembers which one wins:
+effective geometries ("combos"). The card serves 3.10.17 first on every
+contact: Wave 2 units fire at once, and on the 3.10.53 units that blob is
+inert, so the install retries 3.10.53 seconds later on the same contact - one
+card covers both families automatically:
 
-| NAC generation | kernel (`uname -r`) | overflowing table | saved LR at | endpoints streamed |
-|---|---|---|---|---|
-| NAC Wave 3, NAC Wave 4 | `3.10.53-rt56…` | bulk-IN @ sp+104 | slot 25 | 26 × bulk-IN |
-| NAC Wave 2, NAC AIO Wave 1, NAC AIO Wave 2 | `3.10.17-rt12…` | interrupt-IN @ sp+136 | slot 17 | 18 × int-IN |
-| NAC Wave 1 | to be confirmed | TBC | TBC | TBC |
+| NAC generation | kernel (`uname -r`) | overflowing table | saved LR at | endpoints streamed (`eps`) | call_usermodehelper |
+|---|---|---|---|---|---|
+| NAC Wave 3, NAC Wave 4 | `3.10.53-rt56…` | bulk-IN @ sp+104 | slot 25 | 26 × bulk-IN | `0x8003e7c0` |
+| NAC AIO Wave 2 | `3.10.53-rt56…` | bulk-IN @ sp+104 | slot 25 | 26 × bulk-IN | `0x4003e7a0` |
+| NAC Wave 2, NAC AIO Wave 1 | `3.10.17-rt12…` | interrupt-IN @ sp+136 | slot 17 | 18 × int-IN | `0x40037f64` |
+| NAC Wave 1 | `3.10.17-rt12… (ps-111011)` | interrupt-IN @ sp+148 | slot 18 | 19 × int-IN | `0x40041114` |
+
+The last column is the `call_usermodehelper` address each unit needs - it depends on
+the kernel build (load base + symbol offset), which is why the AIO Wave 2 (loads at
+0x40008000) differs from the other 3.10.53 units. The firmware defaults are
+`0x40037f64` for the 3.10.17 combo (the Wave 2 kernel) and `0x8003e7c0` for the
+3.10.53 combo (Wave 3/4); other builds need their measured value.
+
+Wave 2, Wave 3 and Wave 4 are automatic with the default card: the two baked-in
+defaults cover them and the fixed 3.10.17-first cycle needs no setting. AIO Wave 2
+and Wave 1 differ only by a constant - flash their preset (`open-my-nac-aio2.bin`,
+`open-my-nac-wave1.bin`), or set the constants once on any card with `family`,
+`helper` and `eps`. The NAC AIO Wave 1 shares the NAC Wave 2 geometry and helper.
+
+The NAC Wave 1 geometry is derived, not yet field-tested; the
+`open-my-nac-wave1.bin` preset ships it (int-IN/19, helper `0x40041114`).
+
+The card serves 3_10_17 first: int-IN/18 is inert on 3.10.53 units, so the
+cycle retries 3_10_53 on the same contact. Serving 3_10_53 first
+(`family 3_10_53`) is the dangerous direction: on a Wave 2 unit it can wedge
+the NAC's USB until the NAC is rebooted.
 
 One operational quirk: the overflow wedges the host's hub thread afterwards, so
 there is **one exploit shot per NAC boot**. If you want to fire the exploit again
@@ -185,6 +210,24 @@ from `main/idf_component.yml`. Run `python tools/patch_tusb.py` once after any
 managed_components update: it makes tinyusb's control callbacks weak so the
 gadget's own descriptors win. `sdkconfig.defaults` carries the essentials:
 16 MB flash, dual-OTA partition table, system-event task stack 4096.
+
+### Fleet preset builds
+
+`prebuilt/` ships three app bins - the same firmware with different
+compile-time defaults for a fresh card (empty NVS). Once a card is configured
+the NVS wins and reflash does not clear it: erase the nvs partition to go back
+to the preset. All three serve 3_10_17 first (the safe first probe on every
+generation).
+
+| bin | fw label | defaults to |
+|---|---|---|
+| `open-my-nac.bin` | `1.6.0` | Wave 2 + Wave 3/4 automatic: helpers `0x40037f64` / `0x8003e7c0` |
+| `open-my-nac-aio2.bin` | `1.6.0-aio2` | AIO Wave 2: helper4 `0x4003e7a0` |
+| `open-my-nac-wave1.bin` | `1.6.0-w1` | Wave 1 ps-111011: int-IN/19, helper `0x40041114` |
+
+The fw label shows in the web UI. Rebuild one preset by setting `NAC_PRESET`
+(0..2) in the environment before `idf.py build`; `tools/build_presets.cmd`
+builds all three into `out\presets\`.
 
 ## Troubleshooting quick hits
 
