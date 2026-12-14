@@ -163,7 +163,10 @@ unit is usually the better connection of the two.
 
 Beyond diagnostics, root unlocks well-known upgrades in the NAC community:
 
-- **CarPlay and/or Android Auto full screen** on vehicles whose factory UI crops it : [Justin (DS Taiwan) work](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen) / [smeukinou work](https://github.com/smeukinou/AugmentedNacWave4)
+- **CarPlay and/or Android Auto full screen** on vehicles whose factory UI crops it :
+	- [Omelnyk55 work](https://github.com/Omelnyk55/nac_unchained) (including native Wireless Carplay / Android Auto)
+	- [Justin (DS Taiwan) work](https://github.com/afu1986/NAC-Carplay-AndroidAuto-fullscreen)
+	- [smeukinou work](https://github.com/smeukinou/AugmentedNacWave4)
 - **Custom carline**: the vehicle's own graphics, personalized. Not just the startup
   animation but also the car shown in the menus, the reverse / rear-view camera
   display and guidance lines, and so on.
