@@ -1,5 +1,12 @@
-/* SPDX-License-Identifier: GPL-2.0-only */
-/* This file is part of open-my-nac - https://github.com/ludwig-v/open-my-nac */
+/*
+ * SPDX-License-Identifier: GPL-2.0-only
+ *
+ * Copyright (C) 2026 Ludwig V (ludwig-v)
+ *
+ * This file is part of open-my-nac.
+ * https://github.com/ludwig-v/open-my-nac
+ */
+
 /*
  * open-my-nac - root the PSA NAC (Navigation Audio Connectee), the car
  * infotainment head unit, with an ESP32-S3 USB gadget.

@@ -1,4 +1,12 @@
-/* SPDX-License-Identifier: GPL-2.0-only */
+/*
+ * SPDX-License-Identifier: GPL-2.0-only
+ *
+ * Copyright (C) 2026 Ludwig V (ludwig-v)
+ *
+ * This file is part of open-my-nac.
+ * https://github.com/ludwig-v/open-my-nac
+ */
+
 /* open-my-nac blob builder API */
 #ifndef NAC_BUILDER_H
 #define NAC_BUILDER_H

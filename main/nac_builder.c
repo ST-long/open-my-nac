@@ -1,3 +1,12 @@
+/*
+ * SPDX-License-Identifier: GPL-2.0-only
+ *
+ * Copyright (C) 2026 Ludwig V (ludwig-v)
+ *
+ * This file is part of open-my-nac.
+ * https://github.com/ludwig-v/open-my-nac
+ */
+
 /* open-my-nac blob builder - config-descriptor exploit blob (stream-first).
  *
  *   [hdr 9][iface 11+pad @9][stream: N-1 chunks x7B + hijack 9B @20+pad..]
