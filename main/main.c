@@ -79,10 +79,10 @@
  *   0 -> open-my-nac-aio2.bin   fw 1.6.0-aio2  AIO Wave 2 helper
  *   1 -> open-my-nac-wave1.bin  fw 1.6.0-w1    Wave 1 (ps-111011)
  *   2 -> open-my-nac.bin        fw 1.6.0       default (Wave 2 + Wave 3/4)
- * Every preset serves combo 0 (3.10.17-rt12, int-IN) first: Wave 2 units
- * fire on the first enumeration; the 3.10.53-rt56 units are inert there and
- * the install cycle retries combo 1 (bulk-IN) seconds later on the same
- * contact, so one card covers both families. Presets differ by the
+ * Every preset serves combo 1 (3.10.53-rt56, bulk-IN) first, so the
+ * ATTACK descriptor at initial enumeration targets rt56 units without
+ * manual family/fire input. The install cycle still tries combo 0, then
+ * combo 1. Presets differ by the
  * per-build constants only:
  *   aio2:  helper4 = 0x4003e7a0 (AIO wave 2 kernel, base 0x40008000)
  *   wave1: eps 19 + helper17 = 0x40041114 (ps-111011, LR = int-IN slot 18)
@@ -92,21 +92,21 @@
 #define NAC_PRESET 2
 #endif
 #if NAC_PRESET == 0
-#define NAC_COMBO_DEF      0
+#define NAC_COMBO_DEF      1
 #define NAC_HELPER_DEF     0x4003e7a0u   /* combo 1: AIO wave 2 kernel (3.10.53-rt56) */
 #define NAC_HELPER_DEF17   0x40037f64u   /* combo 0: wave2 kernel (3.10.17-rt12) */
 #define NAC_EPS_DEF        18
 #define NAC_EPS4_DEF       26
 #define NAC_FW_VERSION     "1.6.0-aio2"
 #elif NAC_PRESET == 1
-#define NAC_COMBO_DEF      0
+#define NAC_COMBO_DEF      1
 #define NAC_HELPER_DEF17   0x40041114u   /* combo 0: wave1 kernel (3.10.17-ps-111011-rt12) */
 #define NAC_HELPER_DEF     0x8003e7c0u   /* combo 1: std wave 3/4 kernel */
 #define NAC_EPS_DEF        19            /* wave1 ko: LR = int-IN slot 18 */
 #define NAC_EPS4_DEF       26
 #define NAC_FW_VERSION     "1.6.0-w1"
 #else
-#define NAC_COMBO_DEF      0
+#define NAC_COMBO_DEF      1
 #define NAC_HELPER_DEF     0x8003e7c0u   /* combo 1: std wave 3/4 kernel (3.10.53-rt56) */
 #define NAC_HELPER_DEF17   0x40037f64u   /* combo 0: wave2 kernel (3.10.17-rt12) */
 #define NAC_EPS_DEF        18
